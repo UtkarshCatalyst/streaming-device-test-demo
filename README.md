@@ -92,11 +92,23 @@ npm install
 npm run test:unit      # the reviewer and the TV focus rules
 npm run test:tv        # needs nothing else
 npm run test:android   # needs a running Android emulator, and JDK 17
-npm run test:ios       # needs a Mac with Xcode, and: brew install xcodegen
+npm run test:ios       # needs a Mac with Xcode 15.3 or newer, and an iPhone simulator
 npm run review         # needs all three. For one platform: npm run review -- tv
 ```
 
 To use the TV app by hand, run `npm run server` and open `http://localhost:4600/tv/index.html`. Use the arrow keys, Enter and Escape.
+
+### Watch the tests and record a video
+
+Use `watch` in place of `test`. The app appears on screen, each step is followed by a short pause, and a video is saved in `videos/`.
+
+```sh
+npm run watch:tv
+npm run watch:android
+npm run watch:ios
+```
+
+No Mac or emulator at hand? In the **Actions** tab, choose **Record videos**, then **Run workflow**. The videos are at the bottom of the finished run.
 
 ### See why the review matters
 

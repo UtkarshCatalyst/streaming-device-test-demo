@@ -42,7 +42,6 @@ const COMMANDS = {
   },
   ios: async () => {
     const cwd = path.join(ROOT, 'apps/ios');
-    execFileSync('xcodegen', ['generate'], { cwd, stdio: 'inherit' });
     const simulator = iosSimulator();
     const options = ['-project', 'DemoStream.xcodeproj', '-scheme', 'DemoStream',
       '-destination', `id=${simulator}`, '-derivedDataPath', 'build', 'CODE_SIGNING_ALLOWED=NO'];

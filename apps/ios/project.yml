@@ -1,4 +1,4 @@
-# XcodeGen turns this into DemoStream.xcodeproj, so the project file never has to be merged by hand.
+# The source of DemoStream.xcodeproj. After changing this file, run `xcodegen generate` in this folder.
 name: DemoStream
 options:
   projectFormat: xcode15_3 # opens in Xcode 15.3 and newer

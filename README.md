@@ -72,7 +72,7 @@ The pass or fail decision is ordinary code with its own tests, not an AI opinion
 
 ## Where the tests run
 
-Every push to `main` or a `tests/` branch, and every pull request, runs all three on GitHub's machines. The results are under the **Actions** tab.
+Every push to `main` or a `tests/` branch, and every pull request from another branch, runs all three on GitHub's machines. The results are under the **Actions** tab.
 
 | Platform | Runs on | Where |
 |---|---|---|

@@ -23,8 +23,14 @@ const COMMANDS = {
   ios: () => {
     const cwd = path.join(ROOT, 'apps/ios');
     execFileSync('xcodegen', ['generate'], { cwd, stdio: 'inherit' });
-    return ['xcodebuild', ['test', '-project', 'DemoStream.xcodeproj', '-scheme', 'DemoStream',
-      '-destination', `id=${iosSimulator()}`, '-derivedDataPath', 'build', 'CODE_SIGNING_ALLOWED=NO'], cwd];
+    const simulator = iosSimulator();
+    const options = ['-project', 'DemoStream.xcodeproj', '-scheme', 'DemoStream',
+      '-destination', `id=${simulator}`, '-derivedDataPath', 'build', 'CODE_SIGNING_ALLOWED=NO'];
+    // Build first, then wait until the simulator has finished starting. A tap sent while the computer is
+    // still busy with either one can be lost, and the test then fails although the app is fine.
+    execFileSync('xcodebuild', ['build-for-testing', ...options], { cwd, stdio: 'inherit' });
+    execFileSync('xcrun', ['simctl', 'bootstatus', simulator, '-b'], { stdio: 'inherit' });
+    return ['xcodebuild', ['test-without-building', ...options], cwd];
   },
 };
 

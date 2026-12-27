@@ -1,0 +1,16 @@
+{
+  "id": "UC-02",
+  "title": "Join a live event and vote",
+  "risk": "A live moment happens once. A late, missing or double-counted vote cannot be fixed afterwards.",
+  "setup": "Reset the session. The live event has not started. The test starts it, scores a goal, opens the vote and ends the event through the mock server.",
+  "steps": [
+    { "id": "before-start", "do": "Open Cup Final from Live now", "expect": "UPCOMING" },
+    { "id": "goes-live", "do": "Start the event on the server", "expect": "LIVE" },
+    { "id": "score", "do": "Score a goal on the server", "expect": "Rivers 1 - 0 Comets" },
+    { "id": "vote-question", "do": "Open the vote on the server", "expect": "Who wins tonight?" },
+    { "id": "vote-visible-ms", "do": "Measure the time from opening the vote to seeing it", "max": 5000 },
+    { "id": "vote-result", "do": "Vote for Rivers", "expect": "Thanks, your vote is in" },
+    { "id": "ended", "do": "End the event on the server", "expect": "ENDED" }
+  ],
+  "server": { "votes": { "Rivers": 1, "Comets": 0 } }
+}

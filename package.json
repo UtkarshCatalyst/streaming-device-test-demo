@@ -1,0 +1,21 @@
+{
+  "name": "streaming-device-test-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One test plan per feature, run on iOS, Android and TV, with an independent review of the results",
+  "scripts": {
+    "server": "node server/server.js",
+    "test:unit": "jest tests/unit",
+    "test:tv": "node scripts/run.js tv",
+    "test:android": "node scripts/run.js android",
+    "test:ios": "node scripts/run.js ios",
+    "review": "node scripts/review.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "puppeteer": "^24.43.1"
+  }
+}

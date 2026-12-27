@@ -1,6 +1,7 @@
 // Helpers for driving the TV app the way a member does: with remote keys only, never clicks.
 const fs = require('fs');
 const path = require('path');
+const ffmpegPath = require('ffmpeg-static');
 const puppeteer = require('puppeteer');
 
 const SERVER = 'http://localhost:4600';
@@ -32,8 +33,7 @@ class Tv {
     if (WATCH) {
       fs.mkdirSync(VIDEOS, { recursive: true });
       const name = expect.getState().currentTestName.match(/UC-\d+/)[0];
-      tv.recorder = await tv.page.screencast({ path: path.join(VIDEOS, `tv-${name}.webm`) })
-        .catch((error) => console.warn(`No TV video, only the window. Install ffmpeg to get one. (${error.message})`));
+      tv.recorder = await tv.page.screencast({ path: path.join(VIDEOS, `tv-${name}.webm`), ffmpegPath });
     }
     return tv;
   }

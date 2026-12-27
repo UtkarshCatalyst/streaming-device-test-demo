@@ -1,6 +1,7 @@
 # XcodeGen turns this into DemoStream.xcodeproj, so the project file never has to be merged by hand.
 name: DemoStream
 options:
+  projectFormat: xcode15_3 # opens in Xcode 15.3 and newer
   bundleIdPrefix: com.example
   deploymentTarget:
     iOS: "16.0"
@@ -14,7 +15,7 @@ targets:
     platform: iOS
     sources: [App]
     info:
-      path: build/generated/Info.plist
+      path: Info.plist
       properties:
         UILaunchScreen: {}
         # The only backend is the mock server on the developer's own machine.

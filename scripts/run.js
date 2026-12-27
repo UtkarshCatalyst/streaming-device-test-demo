@@ -21,13 +21,24 @@ function iosSimulator() {
   return devices[runtimes[0]].find((d) => d.name.startsWith('iPhone')).udid;
 }
 
+// The Android build needs Java 17. A Mac can have several versions, so pick it even when another is the default.
+function java17() {
+  if (process.platform !== 'darwin' || process.env.JAVA_HOME) return process.env;
+  try {
+    return { ...process.env, JAVA_HOME: execFileSync('/usr/libexec/java_home', ['-F', '-v', '17'], { encoding: 'utf8' }).trim() };
+  } catch {
+    throw new Error('Java 17 is not installed. Get it from https://adoptium.net, then try again.');
+  }
+}
+
 const COMMANDS = {
   tv: () => ['npx', ['jest', 'tests/tv', '--runInBand'], ROOT],
   android: () => {
     const cwd = path.join(ROOT, 'apps/android');
-    execFileSync('./gradlew', ['assembleDebug', 'assembleDebugAndroidTest', '--console=plain'], { cwd, stdio: 'inherit' });
+    const env = java17();
+    execFileSync('./gradlew', ['assembleDebug', 'assembleDebugAndroidTest', '--console=plain'], { cwd, stdio: 'inherit', env });
     const watch = WATCH ? ['-Pandroid.testInstrumentationRunnerArguments.watch=1'] : [];
-    return ['./gradlew', ['connectedDebugAndroidTest', '--console=plain', ...watch], cwd];
+    return ['./gradlew', ['connectedDebugAndroidTest', '--console=plain', ...watch], cwd, { env }];
   },
   ios: async () => {
     const cwd = path.join(ROOT, 'apps/ios');
@@ -41,7 +52,7 @@ const COMMANDS = {
     execFileSync('xcrun', ['simctl', 'bootstatus', simulator, '-b'], { stdio: 'inherit' });
     await warmUpIos(simulator, path.join(cwd, 'build/Build/Products/Debug-iphonesimulator/DemoStream.app'));
     if (WATCH) execFileSync('open', ['-a', 'Simulator']);
-    return ['xcodebuild', ['test-without-building', ...options], cwd, simulator];
+    return ['xcodebuild', ['test-without-building', ...options], cwd, { simulator }];
   },
 };
 
@@ -104,10 +115,10 @@ async function main() {
   try {
     for (let i = 0; i < 50 && !(await healthy()); i += 1) await sleep(100);
     const codeUnderTest = fingerprint();
-    const [command, args, cwd, device] = await COMMANDS[platform]();
-    const stopRecording = WATCH ? await record(platform, device) : async () => {};
+    const [command, args, cwd, { simulator, env: baseEnv = process.env } = {}] = await COMMANDS[platform]();
+    const stopRecording = WATCH ? await record(platform, simulator) : async () => {};
     // Xcode hands variables that start with TEST_RUNNER_ to the tests, without that prefix.
-    const env = WATCH ? { ...process.env, WATCH: '1', TEST_RUNNER_WATCH: '1' } : process.env;
+    const env = WATCH ? { ...baseEnv, WATCH: '1', TEST_RUNNER_WATCH: '1' } : baseEnv;
     const result = spawnSync(command, args, { cwd, stdio: 'inherit', env });
     await stopRecording();
     if (result.error) console.error(result.error.message);

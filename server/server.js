@@ -30,6 +30,7 @@ const freshState = () => ({
   voters: [],
   failHome: 0,
   homeFailuresServed: 0,
+  homeLoads: 0,
 });
 
 function createServer({ resultsDir = path.join(ROOT, 'results'), seededBug = process.env.SEEDED_BUG } = {}) {
@@ -52,6 +53,7 @@ function createServer({ resultsDir = path.join(ROOT, 'results'), seededBug = pro
         s.homeFailuresServed += 1;
         return [503, { error: 'unavailable' }];
       }
+      s.homeLoads += 1;
       return [200, { rows: CATALOG }];
     },
     'GET /api/mylist': (s) => [200, { ids: s.myList }],
@@ -72,6 +74,7 @@ function createServer({ resultsDir = path.join(ROOT, 'results'), seededBug = pro
       return [200, { message: 'Thanks, your vote is in' }];
     },
     'GET /test/health': () => [200, { ok: true }],
+    'GET /test/home-loads': (s) => [200, { count: s.homeLoads }],
     'POST /test/reset': (s, body, session) => { sessions.set(session, freshState()); return [200, {}]; },
     'POST /test/live': (s, body) => { Object.assign(s.live, body); return [200, s.live]; },
     'POST /test/fail-home': (s, body) => { s.failHome = body.times; return [200, {}]; },

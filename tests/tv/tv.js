@@ -1,8 +1,14 @@
 // Helpers for driving the TV app the way a member does: with remote keys only, never clicks.
+const fs = require('fs');
+const path = require('path');
+const ffmpegPath = require('ffmpeg-static');
 const puppeteer = require('puppeteer');
 
 const SERVER = 'http://localhost:4600';
 const SESSION = 'tv';
+const WATCH = process.env.WATCH === '1';
+const VIDEOS = path.join(__dirname, '..', '..', 'videos');
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function post(path, body = {}, query = '') {
   const response = await fetch(`${SERVER}${path}?session=${SESSION}${query}`, {
@@ -17,18 +23,33 @@ class Tv {
   static async start() {
     const tv = new Tv();
     tv.browser = await puppeteer.launch({
+      headless: !WATCH || process.env.CI === 'true',
+      defaultViewport: null,
       executablePath: process.env.CHROME_PATH || undefined,
       args: process.env.CI || process.env.CHROME_PATH ? ['--no-sandbox'] : [],
     });
     tv.page = await tv.browser.newPage();
     await tv.page.setViewport({ width: 1920, height: 1080 });
+    if (WATCH) {
+      fs.mkdirSync(VIDEOS, { recursive: true });
+      const name = expect.getState().currentTestName.match(/UC-\d+/)[0];
+      tv.recorder = await tv.page.screencast({ path: path.join(VIDEOS, `tv-${name}.webm`), ffmpegPath });
+    }
     return tv;
   }
 
-  stop() { return this.browser.close(); }
+  async stop() {
+    await this.recorder?.stop();
+    await this.browser.close();
+  }
   open() { return this.page.goto(`${SERVER}/tv/index.html?session=${SESSION}`); }
 
-  async press(...keys) { for (const key of keys) await this.page.keyboard.press(key); }
+  async press(...keys) {
+    for (const key of keys) {
+      await this.page.keyboard.press(key);
+      if (WATCH) await pause(700);
+    }
+  }
 
   async text(id) {
     await this.page.waitForSelector(byId(id));
@@ -56,6 +77,7 @@ class Tv {
   async check(useCase, step, actual, expected) {
     await post('/test/evidence', { useCase, step, actual });
     await post('/test/screenshot', Buffer.from(await this.page.screenshot()), `&name=${useCase}-${step}`);
+    if (WATCH) await pause(1500);
     if (expected !== undefined) expect(actual).toBe(expected);
   }
 }

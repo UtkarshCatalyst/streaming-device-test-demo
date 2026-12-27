@@ -70,6 +70,8 @@ class Device : AutoCloseable {
         InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
             ?.compress(Bitmap.CompressFormat.PNG, 100, png)
         send("/test/screenshot", png.toByteArray(), "&name=$useCase-$step")
+        // Slow down when a person is watching. See --watch in scripts/run.js.
+        if (InstrumentationRegistry.getArguments().getString("watch") == "1") Thread.sleep(1500)
     }
 
     private fun read(id: String): String? {

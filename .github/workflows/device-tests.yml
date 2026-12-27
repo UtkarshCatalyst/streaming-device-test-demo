@@ -12,6 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: { push: { branches: ["tests/ios-stability-2"] } }
+        with: { node-version: 22 }
       - run: brew install xcodegen
       - run: npm run test:ios

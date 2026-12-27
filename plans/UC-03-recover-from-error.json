@@ -1,0 +1,11 @@
+{
+  "id": "UC-03",
+  "title": "Recover when the home screen fails to load",
+  "risk": "Servers fail most often at peak load. The app must offer a way back instead of a blank screen.",
+  "setup": "Reset the session. The next request for the home screen returns HTTP 503.",
+  "steps": [
+    { "id": "error-message", "do": "Open the app while the server is failing", "expect": "We could not load the home screen" },
+    { "id": "after-retry", "do": "Choose Try again", "expect": "Live now | Popular films | New series" }
+  ],
+  "server": { "homeFailuresServed": 1 }
+}

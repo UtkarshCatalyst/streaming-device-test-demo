@@ -1,0 +1,36 @@
+# XcodeGen turns this into DemoStream.xcodeproj, so the project file never has to be merged by hand.
+name: DemoStream
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: "YES"
+targets:
+  DemoStream:
+    type: application
+    platform: iOS
+    sources: [App]
+    info:
+      path: build/generated/Info.plist
+      properties:
+        UILaunchScreen: {}
+        # The only backend is the mock server on the developer's own machine.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  DemoStreamUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: DemoStream
+schemes:
+  DemoStream:
+    build:
+      targets:
+        DemoStream: all
+        DemoStreamUITests: [test]
+    test:
+      targets: [DemoStreamUITests]

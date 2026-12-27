@@ -1,0 +1,14 @@
+{
+  "id": "UC-01",
+  "title": "Find a title and save it to My List",
+  "risk": "If browsing or saving breaks, members cannot get back to what they want to watch.",
+  "setup": "Reset the session. My List starts empty.",
+  "steps": [
+    { "id": "home-rows", "do": "Open the app", "expect": "Live now | Popular films | New series" },
+    { "id": "first-focus", "do": "Look at what is focused before any key is pressed", "expect": "tile-cup-final", "only": ["tv"] },
+    { "id": "details-title", "do": "Open Harbor Lights from Popular films", "expect": "Harbor Lights" },
+    { "id": "saved-label", "do": "Add it to My List", "expect": "Remove from My List" },
+    { "id": "focus-returns", "do": "Press Back on the remote", "expect": "tile-harbor-lights", "only": ["tv"] }
+  ],
+  "server": { "myList": ["harbor-lights"] }
+}

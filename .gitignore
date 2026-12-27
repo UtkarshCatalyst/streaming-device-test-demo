@@ -7,3 +7,4 @@ apps/android/local.properties
 apps/ios/build/
 apps/ios/*.xcodeproj/
 .DS_Store
+videos/

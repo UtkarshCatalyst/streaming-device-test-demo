@@ -26,7 +26,7 @@ final class Device {
             status = (response as? HTTPURLResponse)?.statusCode ?? 0
             done.signal()
         }.resume()
-        _ = done.wait(timeout: .now() + 10)
+        _ = done.wait(timeout: .now() + 30)
         guard status == 200 else { throw URLError(.badServerResponse) }
     }
 
@@ -67,5 +67,7 @@ final class Device {
     func record(_ useCase: String, _ step: String, _ actual: Any) throws {
         try Device.post("/test/evidence", ["useCase": useCase, "step": step, "actual": actual])
         try Device.send("/test/screenshot", XCUIScreen.main.screenshot().pngRepresentation, query: "&name=\(useCase)-\(step)")
+        // Slow down when a person is watching. See --watch in scripts/run.js.
+        if ProcessInfo.processInfo.environment["WATCH"] == "1" { Thread.sleep(forTimeInterval: 1.5) }
     }
 }

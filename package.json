@@ -9,6 +9,9 @@
     "test:tv": "node scripts/run.js tv",
     "test:android": "node scripts/run.js android",
     "test:ios": "node scripts/run.js ios",
+    "watch:tv": "node scripts/run.js tv --watch",
+    "watch:android": "node scripts/run.js android --watch",
+    "watch:ios": "node scripts/run.js ios --watch",
     "review": "node scripts/review.js"
   },
   "engines": {
